@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .auth-section {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .auth-form {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .auth-form h3 {
+            margin-bottom: 20px;
+            color: #495057;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .room-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            margin-bottom: 30px;
+        }
+
+        .room-section h3 {
+            margin-bottom: 20px;
+            color: #495057;
+            text-align: center;
+        }
+
+        .room-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .room-controls input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .room-controls button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .room-controls button:hover {
+            transform: translateY(-2px);
+        }
+
+        .rooms-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .room-item {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .room-item:last-child {
+            border-bottom: none;
+        }
+
+        .room-info {
+            flex: 1;
+        }
+
+        .room-name {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .room-details {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .join-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .join-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .game-section {
+            display: none;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 0 auto 20px;
+        }
+
+        .cell {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cell:hover {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        .cell.x {
+            color: #dc3545;
+        }
+
+        .cell.o {
+            color: #007bff;
+        }
+
+        .game-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-status {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .chat-section {
+            margin-top: 20px;
+            border-top: 2px solid #e9ecef;
+            padding-top: 20px;
+        }
+
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            background: white;
+            margin-bottom: 15px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .chat-input button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .message .username {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .message .text {
+            color: #6c757d;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        @media (max-width: 768px) {
+            .auth-section {
+                flex-direction: column;
+            }
+            
+            .room-controls {
+                flex-direction: column;
+            }
+            
+            .game-board {
+                max-width: 250px;
+            }
+            
+            .cell {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Tic Tac Toe</h1>
+            <p>Play with friends online!</p>
+        </div>
+        
+        <div class="content">
+            <!-- Authentication Section -->
+            <div id="authSection" class="auth-section">
+                <div class="auth-form">
+                    <h3>🔐 Register</h3>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="regUsername">Username <span class="required">*</span></label>
+                            <input type="text" id="regUsername" required placeholder="Enter username (min 2 chars)">
+                        </div>
+                        <div class="form-group">
+                            <label for="regEmail">Email <span class="required">*</span></label>
+                            <input type="email" id="regEmail" required placeholder="Enter email">
+                        </div>
+                        <div class="form-group">
+                            <label for="regPassword">Password <span class="required">*</span></label>
+                            <input type="password" id="regPassword" required placeholder="Enter password (min 3 chars)">
+                        </div>
+                        <button type="submit" class="btn">Register</button>
+                    </form>
+                </div>
+                
+                <div class="auth-form">
+                    <h3>🔑 Login</h3>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginUsername">Username <span class="required">*</span></label>
+                            <input type="text" id="loginUsername" required placeholder="Enter username">
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password <span class="required">*</span></label>
+                            <input type="password" id="loginPassword" required placeholder="Enter password">
+                        </div>
+                        <button type="submit" class="btn">Login</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Room Section -->
+            <div id="roomSection" class="room-section hidden">
+                <h3>🏠 Game Rooms</h3>
+                <div class="room-controls">
+                    <input type="text" id="roomName" placeholder="Room name">
+                    <input type="password" id="roomPassword" placeholder="Room password">
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" id="vsComputer"> VS Computer
+                    </label>
+                    <button onclick="createRoom()">Create Room</button>
+                </div>
+                
+                <div class="room-controls">
+                    <input type="text" id="joinRoomId" placeholder="Room ID to join">
+                    <input type="password" id="joinRoomPassword" placeholder="Room password">
+                    <button onclick="joinRoom()">Join Room</button>
+                </div>
+                
+                <h4>Available Rooms:</h4>
+                <div id="roomsList" class="rooms-list">
+                    <!-- Rooms will be populated here -->
+                </div>
+            </div>
+
+            <!-- Game Section -->
+            <div id="gameSection" class="game-section">
+                <div class="game-info">
+                    <div class="game-status" id="gameStatus">Waiting for players...</div>
+                    <div id="currentPlayer"></div>
+                </div>
+                
+                <div class="game-board" id="gameBoard">
+                    <div class="cell" data-row="0" data-col="0"></div>
+                    <div class="cell" data-row="0" data-col="1"></div>
+                    <div class="cell" data-row="0" data-col="2"></div>
+                    <div class="cell" data-row="1" data-col="0"></div>
+                    <div class="cell" data-row="1" data-col="1"></div>
+                    <div class="cell" data-row="1" data-col="2"></div>
+                    <div class="cell" data-row="2" data-col="0"></div>
+                    <div class="cell" data-row="2" data-col="1"></div>
+                    <div class="cell" data-row="2" data-col="2"></div>
+                </div>
+                
+                <div class="chat-section">
+                    <h4>💬 Chat</h4>
+                    <div id="chatMessages" class="chat-messages">
+                        <!-- Chat messages will appear here -->
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Type your message...">
+                        <button onclick="sendChat()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentRoom = null;
+        let websocket = null;
+        let gameState = {
+            board: [["", "", ""], ["", "", ""], ["", "", ""]],
+            currentTurn: null,
+            winner: null
+        };
+
+        // API Base URL
+        const API_BASE = window.location.origin;
+
+        // Authentication functions
+        async function register(username, email, password) {
+            try {
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('email', email);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage('Registration successful! Please login.', 'success');
+                    return true;
+                } else {
+                    showMessage(data.detail || 'Registration failed', 'error');
+                    return false;
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        async function login(username, password) {
+            try {
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentUser = {
+                        id: data.access_token, // We'll decode this to get user info
+                        username: username
+                    };
+                    localStorage.setItem('token', data.access_token);
+                    localStorage.setItem('username', username);
+                    showMessage('Login successful!', 'success');
+                    showRoomSection();
+                    loadRooms();
+                    return true;
+                } else {
+                    showMessage(data.detail || 'Login failed', 'error');
+                    return false;
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+                return false;
+            }
+        }
+
+        // Room functions
+        async function createRoom() {
+            const name = document.getElementById('roomName').value.trim();
+            const password = document.getElementById('roomPassword').value.trim();
+            const isVsComputer = document.getElementById('vsComputer').checked;
+
+            if (!name || !password) {
+                showMessage('Please enter room name and password', 'error');
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('password', password);
+                formData.append('is_vs_computer', isVsComputer);
+
+                const response = await fetch(`${API_BASE}/create-room`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentRoom = data.room_id;
+                    showMessage('Room created successfully!', 'success');
+                    showGameSection();
+                    connectWebSocket();
+                    loadRooms();
+                } else {
+                    showMessage(data.detail || 'Failed to create room', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+            }
+        }
+
+        async function joinRoom() {
+            const roomId = document.getElementById('joinRoomId').value.trim();
+            const password = document.getElementById('joinRoomPassword').value.trim();
+
+            if (!roomId || !password) {
+                showMessage('Please enter room ID and password', 'error');
+                return;
+            }
+
+            console.log('Attempting to join room:', roomId);
+
+            try {
+                const formData = new FormData();
+                formData.append('room_id', roomId);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_BASE}/join-room`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                console.log('Join room response:', response.status, data);
+                
+                if (response.ok) {
+                    currentRoom = roomId;
+                    showMessage('Joined room successfully!', 'success');
+                    showGameSection();
+                    connectWebSocket();
+                    loadRooms();
+                } else {
+                    let errorMessage = data.detail || 'Failed to join room';
+                    if (response.status === 404) {
+                        errorMessage = 'Room not found. Please check the room ID.';
+                    } else if (response.status === 400) {
+                        if (data.detail === 'Incorrect password') {
+                            errorMessage = 'Incorrect room password.';
+                        } else if (data.detail === 'Room is full') {
+                            errorMessage = 'Room is full. Cannot join.';
+                        }
+                    }
+                    showMessage(errorMessage, 'error');
+                }
+            } catch (error) {
+                console.error('Error joining room:', error);
+                showMessage('Network error: ' + error.message, 'error');
+            }
+        }
+
+        async function loadRooms() {
+            try {
+                console.log('Loading rooms...');
+                const response = await fetch(`${API_BASE}/rooms`);
+                const rooms = await response.json();
+                
+                console.log('Rooms loaded:', rooms);
+                
+                const roomsList = document.getElementById('roomsList');
+                roomsList.innerHTML = '';
+                
+                if (rooms.length === 0) {
+                    roomsList.innerHTML = '<div class="room-item"><div class="room-info">No rooms available</div></div>';
+                    return;
+                }
+                
+                rooms.forEach(room => {
+                    const roomItem = document.createElement('div');
+                    roomItem.className = 'room-item';
+                    roomItem.innerHTML = `
+                        <div class="room-info">
+                            <div class="room-name">${room.name}</div>
+                            <div class="room-details">
+                                Players: ${room.current_players}/${room.max_players} | 
+                                ${room.is_vs_computer ? 'VS Computer' : 'VS Player'} |
+                                Created: ${new Date(room.created_at).toLocaleString()}
+                            </div>
+                        </div>
+                        <button class="join-btn" onclick="joinRoomById('${room.id}')" ${room.current_players >= room.max_players ? 'disabled' : ''}>
+                            ${room.current_players >= room.max_players ? 'Full' : 'Join'}
+                        </button>
+                    `;
+                    roomsList.appendChild(roomItem);
+                });
+            } catch (error) {
+                console.error('Error loading rooms:', error);
+                showMessage('Error loading rooms: ' + error.message, 'error');
+            }
+        }
+
+        function joinRoomById(roomId) {
+            // Check if room is full first
+            const rooms = document.querySelectorAll('.room-item');
+            let roomInfo = null;
+            
+            for (let room of rooms) {
+                const joinBtn = room.querySelector('.join-btn');
+                if (joinBtn && joinBtn.onclick.toString().includes(roomId)) {
+                    if (joinBtn.disabled) {
+                        showMessage('This room is full. Cannot join.', 'error');
+                        return;
+                    }
+                    break;
+                }
+            }
+            
+            document.getElementById('joinRoomId').value = roomId;
+            // Prompt for password
+            const password = prompt('Enter room password:');
+            if (password) {
+                document.getElementById('joinRoomPassword').value = password;
+                joinRoom();
+            }
+        }
+
+        // WebSocket functions
+        function connectWebSocket() {
+            if (websocket) {
+                websocket.close();
+            }
+
+            const userId = localStorage.getItem('username') || 'anonymous';
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/${userId}`;
+            
+            console.log('Connecting to WebSocket:', wsUrl);
+            websocket = new WebSocket(wsUrl);
+
+            websocket.onopen = function(event) {
+                console.log('WebSocket connected successfully');
+                if (currentRoom) {
+                    websocket.send(JSON.stringify({
+                        type: 'join_room',
+                        room_id: currentRoom
+                    }));
+                }
+            };
+
+            websocket.onmessage = function(event) {
+                try {
+                    const message = JSON.parse(event.data);
+                    console.log('WebSocket message received:', message);
+                    handleWebSocketMessage(message);
+                } catch (error) {
+                    console.error('Error parsing WebSocket message:', error);
+                }
+            };
+
+            websocket.onclose = function(event) {
+                console.log('WebSocket disconnected:', event.code, event.reason);
+            };
+
+            websocket.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                showMessage('WebSocket connection error. Please refresh the page.', 'error');
+            };
+        }
+
+        function handleWebSocketMessage(message) {
+            switch (message.type) {
+                case 'player_joined':
+                    showMessage(message.message, 'success');
+                    break;
+                case 'game_move':
+                    handleGameMove(message);
+                    break;
+                case 'chat':
+                    addChatMessage(message.user_id, message.text);
+                    break;
+            }
+        }
+
+        // Game functions
+        function handleGameMove(message) {
+            const { row, col, user_id } = message;
+            const symbol = user_id === localStorage.getItem('username') ? 'X' : 'O';
+            
+            gameState.board[row][col] = symbol;
+            updateGameBoard();
+            checkWinner();
+        }
+
+        function makeMove(row, col) {
+            if (!websocket || !currentRoom) return;
+            
+            if (gameState.board[row][col] !== '') return;
+            
+            websocket.send(JSON.stringify({
+                type: 'game_move',
+                room_id: currentRoom,
+                row: row,
+                col: col
+            }));
+        }
+
+        function updateGameBoard() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach((cell, index) => {
+                const row = Math.floor(index / 3);
+                const col = index % 3;
+                const value = gameState.board[row][col];
+                
+                cell.textContent = value;
+                cell.className = `cell ${value.toLowerCase()}`;
+            });
+        }
+
+        function checkWinner() {
+            // Check rows, columns, and diagonals
+            const lines = [
+                [[0,0], [0,1], [0,2]], [[1,0], [1,1], [1,2]], [[2,0], [2,1], [2,2]],
+                [[0,0], [1,0], [2,0]], [[0,1], [1,1], [2,1]], [[0,2], [1,2], [2,2]],
+                [[0,0], [1,1], [2,2]], [[0,2], [1,1], [2,0]]
+            ];
+
+            for (let line of lines) {
+                const [a, b, c] = line;
+                if (gameState.board[a[0]][a[1]] && 
+                    gameState.board[a[0]][a[1]] === gameState.board[b[0]][b[1]] && 
+                    gameState.board[a[0]][a[1]] === gameState.board[c[0]][c[1]]) {
+                    gameState.winner = gameState.board[a[0]][a[1]];
+                    document.getElementById('gameStatus').textContent = `Winner: ${gameState.winner}!`;
+                    return;
+                }
+            }
+
+            // Check for draw
+            if (gameState.board.flat().every(cell => cell !== '')) {
+                document.getElementById('gameStatus').textContent = "It's a draw!";
+            }
+        }
+
+        // Chat functions
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            
+            if (!text || !websocket || !currentRoom) return;
+            
+            websocket.send(JSON.stringify({
+                type: 'chat',
+                room_id: currentRoom,
+                text: text
+            }));
+            
+            input.value = '';
+        }
+
+        function addChatMessage(userId, text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.innerHTML = `
+                <span class="username">${userId}:</span>
+                <span class="text">${text}</span>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // UI functions
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type;
+            messageDiv.textContent = message;
+            
+            const content = document.querySelector('.content');
+            content.insertBefore(messageDiv, content.firstChild);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        function showRoomSection() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('roomSection').classList.remove('hidden');
+        }
+
+        function showGameSection() {
+            document.getElementById('roomSection').classList.add('hidden');
+            document.getElementById('gameSection').classList.remove('hidden');
+        }
+
+        // Event listeners
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            
+            if (username.length < 2) {
+                showMessage('Username must be at least 2 characters', 'error');
+                return;
+            }
+            
+            if (password.length < 3) {
+                showMessage('Password must be at least 3 characters', 'error');
+                return;
+            }
+            
+            await register(username, email, password);
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            await login(username, password);
+        });
+
+        // Game board event listeners
+        document.getElementById('gameBoard').addEventListener('click', function(e) {
+            if (e.target.classList.contains('cell')) {
+                const row = parseInt(e.target.dataset.row);
+                const col = parseInt(e.target.dataset.col);
+                makeMove(row, col);
+            }
+        });
+
+        // Chat input event listener
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChat();
+            }
+        });
+
+        // Check if user is already logged in
+        window.addEventListener('load', function() {
+            const token = localStorage.getItem('token');
+            const username = localStorage.getItem('username');
+            
+            if (token && username) {
+                currentUser = { id: token, username: username };
+                showRoomSection();
+                loadRooms();
+            }
+        });
+    </script>
+</body>
+</html>

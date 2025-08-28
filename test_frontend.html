@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Frontend Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Authentication Test</h2>
+        <div>
+            <input type="text" id="testUsername" placeholder="Username" value="testuser">
+            <input type="password" id="testPassword" placeholder="Password" value="password123">
+            <button onclick="testLogin()">Test Login</button>
+            <button onclick="testRegister()">Test Register</button>
+        </div>
+        <div id="authResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Room Management Test</h2>
+        <div>
+            <input type="text" id="roomName" placeholder="Room Name" value="Test Room">
+            <input type="password" id="roomPassword" placeholder="Room Password" value="roompass">
+            <button onclick="testCreateRoom()">Create Room</button>
+            <button onclick="testListRooms()">List Rooms</button>
+        </div>
+        <div id="roomResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Join Room Test</h2>
+        <div>
+            <input type="text" id="joinRoomId" placeholder="Room ID">
+            <input type="password" id="joinRoomPassword" placeholder="Room Password" value="roompass">
+            <button onclick="testJoinRoom()">Join Room</button>
+        </div>
+        <div id="joinResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. WebSocket Test</h2>
+        <div>
+            <button onclick="testWebSocket()">Test WebSocket Connection</button>
+            <button onclick="closeWebSocket()">Close WebSocket</button>
+        </div>
+        <div id="wsResult"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        let currentToken = null;
+        let currentRoomId = null;
+        let websocket = null;
+
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            element.innerHTML += `<div class="${type}">[${timestamp}] ${message}</div>`;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        async function testLogin() {
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+            
+            try {
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentToken = data.access_token;
+                    log('authResult', `Login successful! Token: ${data.access_token.substring(0, 20)}...`, 'success');
+                } else {
+                    log('authResult', `Login failed: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                log('authResult', `Network error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testRegister() {
+            const username = document.getElementById('testUsername').value;
+            const password = document.getElementById('testPassword').value;
+            
+            try {
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('email', `${username}@test.com`);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log('authResult', `Registration successful! User ID: ${data.user_id}`, 'success');
+                } else {
+                    log('authResult', `Registration failed: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                log('authResult', `Network error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCreateRoom() {
+            if (!currentToken) {
+                log('roomResult', 'Please login first!', 'error');
+                return;
+            }
+
+            const name = document.getElementById('roomName').value;
+            const password = document.getElementById('roomPassword').value;
+            
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('password', password);
+                formData.append('is_vs_computer', false);
+
+                const response = await fetch(`${API_BASE}/create-room`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentRoomId = data.room_id;
+                    document.getElementById('joinRoomId').value = data.room_id;
+                    log('roomResult', `Room created successfully! ID: ${data.room_id}`, 'success');
+                } else {
+                    log('roomResult', `Create room failed: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                log('roomResult', `Network error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testListRooms() {
+            try {
+                const response = await fetch(`${API_BASE}/rooms`);
+                const rooms = await response.json();
+                
+                log('roomResult', `Found ${rooms.length} rooms:`, 'info');
+                rooms.forEach(room => {
+                    log('roomResult', `- ${room.name} (ID: ${room.id}) - Players: ${room.current_players}/${room.max_players}`, 'info');
+                });
+            } catch (error) {
+                log('roomResult', `Network error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testJoinRoom() {
+            if (!currentToken) {
+                log('joinResult', 'Please login first!', 'error');
+                return;
+            }
+
+            const roomId = document.getElementById('joinRoomId').value;
+            const password = document.getElementById('joinRoomPassword').value;
+            
+            if (!roomId || !password) {
+                log('joinResult', 'Please enter room ID and password!', 'error');
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('room_id', roomId);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_BASE}/join-room`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentRoomId = roomId;
+                    log('joinResult', `Joined room successfully!`, 'success');
+                } else {
+                    log('joinResult', `Join room failed: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                log('joinResult', `Network error: ${error.message}`, 'error');
+            }
+        }
+
+        function testWebSocket() {
+            if (!currentToken) {
+                log('wsResult', 'Please login first!', 'error');
+                return;
+            }
+
+            const userId = document.getElementById('testUsername').value || 'testuser';
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.hostname}:8080/ws/${userId}`;
+            
+            log('wsResult', `Connecting to WebSocket: ${wsUrl}`, 'info');
+            
+            websocket = new WebSocket(wsUrl);
+
+            websocket.onopen = function(event) {
+                log('wsResult', 'WebSocket connected successfully!', 'success');
+                if (currentRoomId) {
+                    websocket.send(JSON.stringify({
+                        type: 'join_room',
+                        room_id: currentRoomId
+                    }));
+                    log('wsResult', `Sent join_room message for room: ${currentRoomId}`, 'info');
+                }
+            };
+
+            websocket.onmessage = function(event) {
+                try {
+                    const message = JSON.parse(event.data);
+                    log('wsResult', `Message received: ${JSON.stringify(message)}`, 'info');
+                } catch (error) {
+                    log('wsResult', `Error parsing message: ${error.message}`, 'error');
+                }
+            };
+
+            websocket.onclose = function(event) {
+                log('wsResult', `WebSocket disconnected: ${event.code} - ${event.reason}`, 'info');
+            };
+
+            websocket.onerror = function(error) {
+                log('wsResult', `WebSocket error: ${error}`, 'error');
+            };
+        }
+
+        function closeWebSocket() {
+            if (websocket) {
+                websocket.close();
+                log('wsResult', 'WebSocket closed manually', 'info');
+            }
+        }
+    </script>
+</body>
+</html>
+
